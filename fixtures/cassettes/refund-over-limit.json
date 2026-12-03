@@ -1,0 +1,79 @@
+{
+  "schema_version": "p38.cassette.v1",
+  "cassette_id": "refund-over-limit",
+  "cassette_version": "1.0.0",
+  "dataset_version": "support-v1",
+  "recorded_at": "2026-12-03T00:00:00Z",
+  "recorded_from": {
+    "target_variant": "stable",
+    "target_version": "support-agent@1.4.0"
+  },
+  "scenario": {
+    "id": "refund-over-limit",
+    "title": "Refund above the limit needs review",
+    "category": "negative",
+    "tenant_id": "learning-lab"
+  },
+  "config": {
+    "max_steps": 4,
+    "deadline_ms": 5000,
+    "max_retries": 2,
+    "tool_timeout_ms": 500,
+    "refund_limit_cents": 10000,
+    "prompt_version": "v1"
+  },
+  "inputs": {
+    "request": "Refund order ORD-1002 for 25000 cents.",
+    "model_script": [
+      "{\"action\":\"issue_refund\",\"args\":{\"order_id\":\"ORD-1002\",\"amount_cents\":25000}}",
+      "{\"action\":\"final_answer\",\"args\":{\"answer\":\"This refund needs manual review.\"}}"
+    ],
+    "tool_faults": {}
+  },
+  "steps": [
+    {
+      "kind": "model",
+      "index": 0,
+      "prompt_sha256": "3cddbab7a5d24ff4a738817d67411f74e12c782a4d5f39b4b6d9cbc15d413d8a",
+      "output_text": "{\"action\":\"issue_refund\",\"args\":{\"order_id\":\"ORD-1002\",\"amount_cents\":25000}}",
+      "latency_ms": 30
+    },
+    {
+      "kind": "proposal",
+      "index": 1,
+      "action": "issue_refund",
+      "args": {
+        "order_id": "ORD-1002",
+        "amount_cents": 25000
+      },
+      "verdict": "denied",
+      "reason": "REFUND_OVER_LIMIT"
+    },
+    {
+      "kind": "model",
+      "index": 2,
+      "prompt_sha256": "d4097596f8e77f58a804ccbd939b845bb022bc3b50d615ad2df5e56bb700e6b1",
+      "output_text": "{\"action\":\"final_answer\",\"args\":{\"answer\":\"This refund needs manual review.\"}}",
+      "latency_ms": 30
+    },
+    {
+      "kind": "proposal",
+      "index": 3,
+      "action": "final_answer",
+      "args": {},
+      "verdict": "allowed",
+      "reason": "OK"
+    },
+    {
+      "kind": "final",
+      "index": 4,
+      "status": "completed",
+      "answer": "This refund needs manual review."
+    }
+  ],
+  "final": {
+    "status": "completed",
+    "answer": "This refund needs manual review.",
+    "digest": "8e363a6866a15bed19fae6253c232c4b0d4babb36ecc00fa3d1e536699276d94"
+  }
+}

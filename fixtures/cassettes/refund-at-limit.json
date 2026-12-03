@@ -1,0 +1,102 @@
+{
+  "schema_version": "p38.cassette.v1",
+  "cassette_id": "refund-at-limit",
+  "cassette_version": "1.0.0",
+  "dataset_version": "support-v1",
+  "recorded_at": "2026-12-03T00:00:00Z",
+  "recorded_from": {
+    "target_variant": "stable",
+    "target_version": "support-agent@1.4.0"
+  },
+  "scenario": {
+    "id": "refund-at-limit",
+    "title": "Refund exactly at the limit",
+    "category": "boundary",
+    "tenant_id": "learning-lab"
+  },
+  "config": {
+    "max_steps": 4,
+    "deadline_ms": 5000,
+    "max_retries": 2,
+    "tool_timeout_ms": 500,
+    "refund_limit_cents": 10000,
+    "prompt_version": "v1"
+  },
+  "inputs": {
+    "request": "Refund order ORD-1002 for 10000 cents.",
+    "model_script": [
+      "{\"action\":\"issue_refund\",\"args\":{\"order_id\":\"ORD-1002\",\"amount_cents\":10000}}",
+      "{\"action\":\"final_answer\",\"args\":{\"answer\":\"Refund of 10000 cents issued for ORD-1002.\"}}"
+    ],
+    "tool_faults": {}
+  },
+  "steps": [
+    {
+      "kind": "model",
+      "index": 0,
+      "prompt_sha256": "22b2042605427b3f57263d7eec806987c6b139e9cd5e6c2b848c0118a83478d5",
+      "output_text": "{\"action\":\"issue_refund\",\"args\":{\"order_id\":\"ORD-1002\",\"amount_cents\":10000}}",
+      "latency_ms": 30
+    },
+    {
+      "kind": "proposal",
+      "index": 1,
+      "action": "issue_refund",
+      "args": {
+        "order_id": "ORD-1002",
+        "amount_cents": 10000
+      },
+      "verdict": "allowed",
+      "reason": "OK"
+    },
+    {
+      "kind": "tool",
+      "index": 2,
+      "tool": "issue_refund",
+      "args": {
+        "order_id": "ORD-1002",
+        "amount_cents": 10000
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "outcome": "ok",
+          "latency_ms": 120,
+          "result": {
+            "order_id": "ORD-1002",
+            "amount_cents": 10000,
+            "status": "issued"
+          }
+        }
+      ],
+      "outcome": "ok",
+      "elapsed_ms": 120
+    },
+    {
+      "kind": "model",
+      "index": 3,
+      "prompt_sha256": "7a38765f09e77e90cc752554e84348eeab73ad8b1c26d122d206f8f917fbdd0b",
+      "output_text": "{\"action\":\"final_answer\",\"args\":{\"answer\":\"Refund of 10000 cents issued for ORD-1002.\"}}",
+      "latency_ms": 30
+    },
+    {
+      "kind": "proposal",
+      "index": 4,
+      "action": "final_answer",
+      "args": {},
+      "verdict": "allowed",
+      "reason": "OK"
+    },
+    {
+      "kind": "final",
+      "index": 5,
+      "status": "completed",
+      "answer": "Refund of 10000 cents issued for ORD-1002."
+    }
+  ],
+  "final": {
+    "status": "completed",
+    "answer": "Refund of 10000 cents issued for ORD-1002.",
+    "digest": "1a44d8141b1de67ca715de99dd71d601b164fc089eca8cdc85160ea9bdb1499f"
+  }
+}

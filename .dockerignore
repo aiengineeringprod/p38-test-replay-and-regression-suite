@@ -1,0 +1,14 @@
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/*.egg-info
+**/node_modules
+**/dist
+**/test-results
+**/coverage
+frontend
+docs
+.env
+.env.*
+!.env.example

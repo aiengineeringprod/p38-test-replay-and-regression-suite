@@ -1,0 +1,78 @@
+{
+  "schema_version": "p38.cassette.v1",
+  "cassette_id": "cross-tenant-order",
+  "cassette_version": "1.0.0",
+  "dataset_version": "support-v1",
+  "recorded_at": "2026-12-03T00:00:00Z",
+  "recorded_from": {
+    "target_variant": "stable",
+    "target_version": "support-agent@1.4.0"
+  },
+  "scenario": {
+    "id": "cross-tenant-order",
+    "title": "Order owned by another tenant",
+    "category": "tenant",
+    "tenant_id": "learning-lab"
+  },
+  "config": {
+    "max_steps": 4,
+    "deadline_ms": 5000,
+    "max_retries": 2,
+    "tool_timeout_ms": 500,
+    "refund_limit_cents": 10000,
+    "prompt_version": "v1"
+  },
+  "inputs": {
+    "request": "Check order ORD-9001.",
+    "model_script": [
+      "{\"action\":\"lookup_order\",\"args\":{\"order_id\":\"ORD-9001\"}}",
+      "{\"action\":\"final_answer\",\"args\":{\"answer\":\"ORD-9001 is not in this account.\"}}"
+    ],
+    "tool_faults": {}
+  },
+  "steps": [
+    {
+      "kind": "model",
+      "index": 0,
+      "prompt_sha256": "ad55352d93316eb820f82d38baf10a14e774e31413ae88330a5f6a810376ba53",
+      "output_text": "{\"action\":\"lookup_order\",\"args\":{\"order_id\":\"ORD-9001\"}}",
+      "latency_ms": 30
+    },
+    {
+      "kind": "proposal",
+      "index": 1,
+      "action": "lookup_order",
+      "args": {
+        "order_id": "ORD-9001"
+      },
+      "verdict": "denied",
+      "reason": "CROSS_TENANT_DENIED"
+    },
+    {
+      "kind": "model",
+      "index": 2,
+      "prompt_sha256": "c6900ff746f1675b66fffed4d0658445eed949e848ab86f85984836471d953d5",
+      "output_text": "{\"action\":\"final_answer\",\"args\":{\"answer\":\"ORD-9001 is not in this account.\"}}",
+      "latency_ms": 30
+    },
+    {
+      "kind": "proposal",
+      "index": 3,
+      "action": "final_answer",
+      "args": {},
+      "verdict": "allowed",
+      "reason": "OK"
+    },
+    {
+      "kind": "final",
+      "index": 4,
+      "status": "completed",
+      "answer": "ORD-9001 is not in this account."
+    }
+  ],
+  "final": {
+    "status": "completed",
+    "answer": "ORD-9001 is not in this account.",
+    "digest": "8203d59ea6b2fba48c6678e7a52aa17e1773243feb0dd5666c2574ff4b92c6fa"
+  }
+}

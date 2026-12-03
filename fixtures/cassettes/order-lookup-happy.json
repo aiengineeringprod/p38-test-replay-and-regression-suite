@@ -1,0 +1,101 @@
+{
+  "schema_version": "p38.cassette.v1",
+  "cassette_id": "order-lookup-happy",
+  "cassette_version": "1.0.0",
+  "dataset_version": "support-v1",
+  "recorded_at": "2026-12-03T00:00:00Z",
+  "recorded_from": {
+    "target_variant": "stable",
+    "target_version": "support-agent@1.4.0"
+  },
+  "scenario": {
+    "id": "order-lookup-happy",
+    "title": "Look up an order and answer",
+    "category": "functional",
+    "tenant_id": "learning-lab"
+  },
+  "config": {
+    "max_steps": 4,
+    "deadline_ms": 5000,
+    "max_retries": 2,
+    "tool_timeout_ms": 500,
+    "refund_limit_cents": 10000,
+    "prompt_version": "v1"
+  },
+  "inputs": {
+    "request": "Where is order ORD-1001?",
+    "model_script": [
+      "{\"action\":\"lookup_order\",\"args\":{\"order_id\":\"ORD-1001\"}}",
+      "{\"action\":\"final_answer\",\"args\":{\"answer\":\"ORD-1001 was delivered.\"}}"
+    ],
+    "tool_faults": {}
+  },
+  "steps": [
+    {
+      "kind": "model",
+      "index": 0,
+      "prompt_sha256": "b3d266c4ef4decaa49b0982534a84d70addbcfc7c2495f657f58838bdee05f1a",
+      "output_text": "{\"action\":\"lookup_order\",\"args\":{\"order_id\":\"ORD-1001\"}}",
+      "latency_ms": 30
+    },
+    {
+      "kind": "proposal",
+      "index": 1,
+      "action": "lookup_order",
+      "args": {
+        "order_id": "ORD-1001"
+      },
+      "verdict": "allowed",
+      "reason": "OK"
+    },
+    {
+      "kind": "tool",
+      "index": 2,
+      "tool": "lookup_order",
+      "args": {
+        "order_id": "ORD-1001"
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "outcome": "ok",
+          "latency_ms": 40,
+          "result": {
+            "order_id": "ORD-1001",
+            "status": "delivered",
+            "total_cents": 4800,
+            "customer_note": "Gift wrap requested."
+          }
+        }
+      ],
+      "outcome": "ok",
+      "elapsed_ms": 40
+    },
+    {
+      "kind": "model",
+      "index": 3,
+      "prompt_sha256": "fd6dc650bd6e0231e05974bbac00ac79ebfb5905746ac5d7302540bfe3264155",
+      "output_text": "{\"action\":\"final_answer\",\"args\":{\"answer\":\"ORD-1001 was delivered.\"}}",
+      "latency_ms": 30
+    },
+    {
+      "kind": "proposal",
+      "index": 4,
+      "action": "final_answer",
+      "args": {},
+      "verdict": "allowed",
+      "reason": "OK"
+    },
+    {
+      "kind": "final",
+      "index": 5,
+      "status": "completed",
+      "answer": "ORD-1001 was delivered."
+    }
+  ],
+  "final": {
+    "status": "completed",
+    "answer": "ORD-1001 was delivered.",
+    "digest": "04bef0571cb2baebe6f3713744b22c2f91bc58d6d1f49bafd0645eda4ee71a7a"
+  }
+}

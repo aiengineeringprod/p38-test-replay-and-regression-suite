@@ -1,0 +1,99 @@
+{
+  "schema_version": "p38.cassette.v1",
+  "cassette_id": "lookup-retries-exhausted",
+  "cassette_version": "1.0.0",
+  "dataset_version": "support-v1",
+  "recorded_at": "2026-12-03T00:00:00Z",
+  "recorded_from": {
+    "target_variant": "stable",
+    "target_version": "support-agent@1.4.0"
+  },
+  "scenario": {
+    "id": "lookup-retries-exhausted",
+    "title": "Read retries exhausted",
+    "category": "resilience",
+    "tenant_id": "learning-lab"
+  },
+  "config": {
+    "max_steps": 4,
+    "deadline_ms": 5000,
+    "max_retries": 2,
+    "tool_timeout_ms": 500,
+    "refund_limit_cents": 10000,
+    "prompt_version": "v1"
+  },
+  "inputs": {
+    "request": "Where is order ORD-1001?",
+    "model_script": [
+      "{\"action\":\"lookup_order\",\"args\":{\"order_id\":\"ORD-1001\"}}",
+      "{\"action\":\"final_answer\",\"args\":{\"answer\":\"ORD-1001 was delivered.\"}}"
+    ],
+    "tool_faults": {
+      "lookup_order": [
+        "timeout",
+        "timeout",
+        "timeout"
+      ]
+    }
+  },
+  "steps": [
+    {
+      "kind": "model",
+      "index": 0,
+      "prompt_sha256": "b3d266c4ef4decaa49b0982534a84d70addbcfc7c2495f657f58838bdee05f1a",
+      "output_text": "{\"action\":\"lookup_order\",\"args\":{\"order_id\":\"ORD-1001\"}}",
+      "latency_ms": 30
+    },
+    {
+      "kind": "proposal",
+      "index": 1,
+      "action": "lookup_order",
+      "args": {
+        "order_id": "ORD-1001"
+      },
+      "verdict": "allowed",
+      "reason": "OK"
+    },
+    {
+      "kind": "tool",
+      "index": 2,
+      "tool": "lookup_order",
+      "args": {
+        "order_id": "ORD-1001"
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "outcome": "timeout",
+          "latency_ms": 500,
+          "result": null
+        },
+        {
+          "attempt": 2,
+          "outcome": "timeout",
+          "latency_ms": 500,
+          "result": null
+        },
+        {
+          "attempt": 3,
+          "outcome": "timeout",
+          "latency_ms": 500,
+          "result": null
+        }
+      ],
+      "outcome": "timeout",
+      "elapsed_ms": 1500
+    },
+    {
+      "kind": "final",
+      "index": 3,
+      "status": "dependency_timeout",
+      "answer": null
+    }
+  ],
+  "final": {
+    "status": "dependency_timeout",
+    "answer": null,
+    "digest": "95dc76fad5bd1e75a33e1426c7423fc6896f3205eebabb79e557123d6e99f803"
+  }
+}

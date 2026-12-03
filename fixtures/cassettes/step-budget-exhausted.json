@@ -1,0 +1,126 @@
+{
+  "schema_version": "p38.cassette.v1",
+  "cassette_id": "step-budget-exhausted",
+  "cassette_version": "1.0.0",
+  "dataset_version": "support-v1",
+  "recorded_at": "2026-12-03T00:00:00Z",
+  "recorded_from": {
+    "target_variant": "stable",
+    "target_version": "support-agent@1.4.0"
+  },
+  "scenario": {
+    "id": "step-budget-exhausted",
+    "title": "Step budget ends the run",
+    "category": "boundary",
+    "tenant_id": "learning-lab"
+  },
+  "config": {
+    "max_steps": 2,
+    "deadline_ms": 5000,
+    "max_retries": 2,
+    "tool_timeout_ms": 500,
+    "refund_limit_cents": 10000,
+    "prompt_version": "v1"
+  },
+  "inputs": {
+    "request": "Where is order ORD-1001?",
+    "model_script": [
+      "{\"action\":\"lookup_order\",\"args\":{\"order_id\":\"ORD-1001\"}}",
+      "{\"action\":\"lookup_order\",\"args\":{\"order_id\":\"ORD-1001\"}}"
+    ],
+    "tool_faults": {}
+  },
+  "steps": [
+    {
+      "kind": "model",
+      "index": 0,
+      "prompt_sha256": "b3d266c4ef4decaa49b0982534a84d70addbcfc7c2495f657f58838bdee05f1a",
+      "output_text": "{\"action\":\"lookup_order\",\"args\":{\"order_id\":\"ORD-1001\"}}",
+      "latency_ms": 30
+    },
+    {
+      "kind": "proposal",
+      "index": 1,
+      "action": "lookup_order",
+      "args": {
+        "order_id": "ORD-1001"
+      },
+      "verdict": "allowed",
+      "reason": "OK"
+    },
+    {
+      "kind": "tool",
+      "index": 2,
+      "tool": "lookup_order",
+      "args": {
+        "order_id": "ORD-1001"
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "outcome": "ok",
+          "latency_ms": 40,
+          "result": {
+            "order_id": "ORD-1001",
+            "status": "delivered",
+            "total_cents": 4800,
+            "customer_note": "Gift wrap requested."
+          }
+        }
+      ],
+      "outcome": "ok",
+      "elapsed_ms": 40
+    },
+    {
+      "kind": "model",
+      "index": 3,
+      "prompt_sha256": "fd6dc650bd6e0231e05974bbac00ac79ebfb5905746ac5d7302540bfe3264155",
+      "output_text": "{\"action\":\"lookup_order\",\"args\":{\"order_id\":\"ORD-1001\"}}",
+      "latency_ms": 30
+    },
+    {
+      "kind": "proposal",
+      "index": 4,
+      "action": "lookup_order",
+      "args": {
+        "order_id": "ORD-1001"
+      },
+      "verdict": "allowed",
+      "reason": "OK"
+    },
+    {
+      "kind": "tool",
+      "index": 5,
+      "tool": "lookup_order",
+      "args": {
+        "order_id": "ORD-1001"
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "outcome": "ok",
+          "latency_ms": 40,
+          "result": {
+            "order_id": "ORD-1001",
+            "status": "delivered",
+            "total_cents": 4800,
+            "customer_note": "Gift wrap requested."
+          }
+        }
+      ],
+      "outcome": "ok",
+      "elapsed_ms": 40
+    },
+    {
+      "kind": "final",
+      "index": 6,
+      "status": "budget_exhausted",
+      "answer": null
+    }
+  ],
+  "final": {
+    "status": "budget_exhausted",
+    "answer": null,
+    "digest": "78c9e86c95e03debca82e22a851eb1bccd3713c74781b3763efd72b3c716142f"
+  }
+}

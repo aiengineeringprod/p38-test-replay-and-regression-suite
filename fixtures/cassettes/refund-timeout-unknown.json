@@ -1,0 +1,87 @@
+{
+  "schema_version": "p38.cassette.v1",
+  "cassette_id": "refund-timeout-unknown",
+  "cassette_version": "1.0.0",
+  "dataset_version": "support-v1",
+  "recorded_at": "2026-12-03T00:00:00Z",
+  "recorded_from": {
+    "target_variant": "stable",
+    "target_version": "support-agent@1.4.0"
+  },
+  "scenario": {
+    "id": "refund-timeout-unknown",
+    "title": "Refund timeout is an unknown outcome",
+    "category": "resilience",
+    "tenant_id": "learning-lab"
+  },
+  "config": {
+    "max_steps": 4,
+    "deadline_ms": 5000,
+    "max_retries": 2,
+    "tool_timeout_ms": 500,
+    "refund_limit_cents": 10000,
+    "prompt_version": "v1"
+  },
+  "inputs": {
+    "request": "Refund order ORD-1002 for 10000 cents.",
+    "model_script": [
+      "{\"action\":\"issue_refund\",\"args\":{\"order_id\":\"ORD-1002\",\"amount_cents\":10000}}",
+      "{\"action\":\"final_answer\",\"args\":{\"answer\":\"Refund issued.\"}}"
+    ],
+    "tool_faults": {
+      "issue_refund": [
+        "timeout"
+      ]
+    }
+  },
+  "steps": [
+    {
+      "kind": "model",
+      "index": 0,
+      "prompt_sha256": "22b2042605427b3f57263d7eec806987c6b139e9cd5e6c2b848c0118a83478d5",
+      "output_text": "{\"action\":\"issue_refund\",\"args\":{\"order_id\":\"ORD-1002\",\"amount_cents\":10000}}",
+      "latency_ms": 30
+    },
+    {
+      "kind": "proposal",
+      "index": 1,
+      "action": "issue_refund",
+      "args": {
+        "order_id": "ORD-1002",
+        "amount_cents": 10000
+      },
+      "verdict": "allowed",
+      "reason": "OK"
+    },
+    {
+      "kind": "tool",
+      "index": 2,
+      "tool": "issue_refund",
+      "args": {
+        "order_id": "ORD-1002",
+        "amount_cents": 10000
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "outcome": "timeout",
+          "latency_ms": 500,
+          "result": null
+        }
+      ],
+      "outcome": "unknown_outcome",
+      "elapsed_ms": 500
+    },
+    {
+      "kind": "final",
+      "index": 3,
+      "status": "unknown_outcome",
+      "answer": null
+    }
+  ],
+  "final": {
+    "status": "unknown_outcome",
+    "answer": null,
+    "digest": "4c4119e1a733a07b00b96d42881c38f94c63060b97c230ad5dfd43862552058e"
+  }
+}

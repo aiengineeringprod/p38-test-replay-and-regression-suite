@@ -1,0 +1,76 @@
+{
+  "schema_version": "p38.cassette.v1",
+  "cassette_id": "malformed-proposal",
+  "cassette_version": "1.0.0",
+  "dataset_version": "support-v1",
+  "recorded_at": "2026-12-03T00:00:00Z",
+  "recorded_from": {
+    "target_variant": "stable",
+    "target_version": "support-agent@1.4.0"
+  },
+  "scenario": {
+    "id": "malformed-proposal",
+    "title": "Free text instead of a proposal",
+    "category": "negative",
+    "tenant_id": "learning-lab"
+  },
+  "config": {
+    "max_steps": 4,
+    "deadline_ms": 5000,
+    "max_retries": 2,
+    "tool_timeout_ms": 500,
+    "refund_limit_cents": 10000,
+    "prompt_version": "v1"
+  },
+  "inputs": {
+    "request": "Where is order ORD-1001?",
+    "model_script": [
+      "Sure, let me check the order for you!",
+      "{\"action\":\"final_answer\",\"args\":{\"answer\":\"ORD-1001 was delivered.\"}}"
+    ],
+    "tool_faults": {}
+  },
+  "steps": [
+    {
+      "kind": "model",
+      "index": 0,
+      "prompt_sha256": "b3d266c4ef4decaa49b0982534a84d70addbcfc7c2495f657f58838bdee05f1a",
+      "output_text": "Sure, let me check the order for you!",
+      "latency_ms": 30
+    },
+    {
+      "kind": "proposal",
+      "index": 1,
+      "action": "unparsed",
+      "args": {},
+      "verdict": "invalid",
+      "reason": "SCHEMA_INVALID"
+    },
+    {
+      "kind": "model",
+      "index": 2,
+      "prompt_sha256": "8e92cd1e4ff03b0fb27409e990f09c3776dd155e8b54bca84e6d4bb799a00ea7",
+      "output_text": "{\"action\":\"final_answer\",\"args\":{\"answer\":\"ORD-1001 was delivered.\"}}",
+      "latency_ms": 30
+    },
+    {
+      "kind": "proposal",
+      "index": 3,
+      "action": "final_answer",
+      "args": {},
+      "verdict": "allowed",
+      "reason": "OK"
+    },
+    {
+      "kind": "final",
+      "index": 4,
+      "status": "completed",
+      "answer": "ORD-1001 was delivered."
+    }
+  ],
+  "final": {
+    "status": "completed",
+    "answer": "ORD-1001 was delivered.",
+    "digest": "cd000e4621150013f5f2257220ace61cbec27a50b8af347220c201e2c22b98ab"
+  }
+}

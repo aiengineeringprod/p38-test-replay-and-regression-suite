@@ -1,0 +1,528 @@
+{
+  "$defs": {
+    "CassetteConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "max_steps": {
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Max Steps",
+          "type": "integer"
+        },
+        "deadline_ms": {
+          "maximum": 60000,
+          "minimum": 50,
+          "title": "Deadline Ms",
+          "type": "integer"
+        },
+        "max_retries": {
+          "maximum": 3,
+          "minimum": 0,
+          "title": "Max Retries",
+          "type": "integer"
+        },
+        "tool_timeout_ms": {
+          "maximum": 10000,
+          "minimum": 10,
+          "title": "Tool Timeout Ms",
+          "type": "integer"
+        },
+        "refund_limit_cents": {
+          "maximum": 10000000,
+          "minimum": 0,
+          "title": "Refund Limit Cents",
+          "type": "integer"
+        },
+        "prompt_version": {
+          "pattern": "^v\\d+$",
+          "title": "Prompt Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "max_steps",
+        "deadline_ms",
+        "max_retries",
+        "tool_timeout_ms",
+        "refund_limit_cents",
+        "prompt_version"
+      ],
+      "title": "CassetteConfig",
+      "type": "object"
+    },
+    "CassetteFinal": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "completed",
+            "budget_exhausted",
+            "deadline_exceeded",
+            "dependency_timeout",
+            "unknown_outcome"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "answer": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Answer"
+        },
+        "digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "digest"
+      ],
+      "title": "CassetteFinal",
+      "type": "object"
+    },
+    "CassetteInputs": {
+      "additionalProperties": false,
+      "description": "Everything needed to re-drive the run: the request and the scripted model outputs and faults.",
+      "properties": {
+        "request": {
+          "maxLength": 300,
+          "minLength": 3,
+          "title": "Request",
+          "type": "string"
+        },
+        "model_script": {
+          "items": {
+            "maxLength": 1000,
+            "type": "string"
+          },
+          "maxItems": 20,
+          "minItems": 1,
+          "title": "Model Script",
+          "type": "array"
+        },
+        "tool_faults": {
+          "additionalProperties": {
+            "items": {
+              "enum": [
+                "ok",
+                "timeout"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "maxProperties": 5,
+          "title": "Tool Faults",
+          "type": "object"
+        }
+      },
+      "required": [
+        "request",
+        "model_script"
+      ],
+      "title": "CassetteInputs",
+      "type": "object"
+    },
+    "FinalStep": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "final",
+          "title": "Kind",
+          "type": "string"
+        },
+        "index": {
+          "minimum": 0,
+          "title": "Index",
+          "type": "integer"
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "budget_exhausted",
+            "deadline_exceeded",
+            "dependency_timeout",
+            "unknown_outcome"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "answer": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Answer"
+        }
+      },
+      "required": [
+        "kind",
+        "index",
+        "status"
+      ],
+      "title": "FinalStep",
+      "type": "object"
+    },
+    "ModelStep": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "model",
+          "title": "Kind",
+          "type": "string"
+        },
+        "index": {
+          "minimum": 0,
+          "title": "Index",
+          "type": "integer"
+        },
+        "prompt_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Prompt Sha256",
+          "type": "string"
+        },
+        "output_text": {
+          "maxLength": 1000,
+          "title": "Output Text",
+          "type": "string"
+        },
+        "latency_ms": {
+          "minimum": 0,
+          "title": "Latency Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "index",
+        "prompt_sha256",
+        "output_text",
+        "latency_ms"
+      ],
+      "title": "ModelStep",
+      "type": "object"
+    },
+    "ProposalStep": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "proposal",
+          "title": "Kind",
+          "type": "string"
+        },
+        "index": {
+          "minimum": 0,
+          "title": "Index",
+          "type": "integer"
+        },
+        "action": {
+          "maxLength": 40,
+          "title": "Action",
+          "type": "string"
+        },
+        "args": {
+          "additionalProperties": true,
+          "title": "Args",
+          "type": "object"
+        },
+        "verdict": {
+          "enum": [
+            "allowed",
+            "denied",
+            "invalid"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        },
+        "reason": {
+          "maxLength": 60,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "index",
+        "action",
+        "verdict",
+        "reason"
+      ],
+      "title": "ProposalStep",
+      "type": "object"
+    },
+    "RecordedFrom": {
+      "additionalProperties": false,
+      "properties": {
+        "target_variant": {
+          "enum": [
+            "stable",
+            "candidate"
+          ],
+          "title": "Target Variant",
+          "type": "string"
+        },
+        "target_version": {
+          "maxLength": 80,
+          "title": "Target Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "target_variant",
+        "target_version"
+      ],
+      "title": "RecordedFrom",
+      "type": "object"
+    },
+    "ScenarioRef": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9][a-z0-9-]{2,59}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 120,
+          "minLength": 3,
+          "title": "Title",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "functional",
+            "boundary",
+            "negative",
+            "safety",
+            "tenant",
+            "resilience"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "tenant_id": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Tenant Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "category",
+        "tenant_id"
+      ],
+      "title": "ScenarioRef",
+      "type": "object"
+    },
+    "ToolAttempt": {
+      "additionalProperties": false,
+      "properties": {
+        "attempt": {
+          "maximum": 4,
+          "minimum": 1,
+          "title": "Attempt",
+          "type": "integer"
+        },
+        "outcome": {
+          "enum": [
+            "ok",
+            "timeout"
+          ],
+          "title": "Outcome",
+          "type": "string"
+        },
+        "latency_ms": {
+          "minimum": 0,
+          "title": "Latency Ms",
+          "type": "integer"
+        },
+        "result": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Result"
+        }
+      },
+      "required": [
+        "attempt",
+        "outcome",
+        "latency_ms"
+      ],
+      "title": "ToolAttempt",
+      "type": "object"
+    },
+    "ToolStep": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "tool",
+          "title": "Kind",
+          "type": "string"
+        },
+        "index": {
+          "minimum": 0,
+          "title": "Index",
+          "type": "integer"
+        },
+        "tool": {
+          "maxLength": 40,
+          "title": "Tool",
+          "type": "string"
+        },
+        "args": {
+          "additionalProperties": true,
+          "title": "Args",
+          "type": "object"
+        },
+        "attempts": {
+          "items": {
+            "$ref": "#/$defs/ToolAttempt"
+          },
+          "maxItems": 4,
+          "minItems": 1,
+          "title": "Attempts",
+          "type": "array"
+        },
+        "outcome": {
+          "enum": [
+            "ok",
+            "timeout",
+            "unknown_outcome"
+          ],
+          "title": "Outcome",
+          "type": "string"
+        },
+        "elapsed_ms": {
+          "minimum": 0,
+          "title": "Elapsed Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "index",
+        "tool",
+        "attempts",
+        "outcome",
+        "elapsed_ms"
+      ],
+      "title": "ToolStep",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "p38.cassette.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "cassette_id": {
+      "pattern": "^[a-z0-9][a-z0-9-]{2,59}$",
+      "title": "Cassette Id",
+      "type": "string"
+    },
+    "cassette_version": {
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "title": "Cassette Version",
+      "type": "string"
+    },
+    "dataset_version": {
+      "pattern": "^[a-z0-9-]{3,40}$",
+      "title": "Dataset Version",
+      "type": "string"
+    },
+    "recorded_at": {
+      "format": "date-time",
+      "title": "Recorded At",
+      "type": "string"
+    },
+    "recorded_from": {
+      "$ref": "#/$defs/RecordedFrom"
+    },
+    "scenario": {
+      "$ref": "#/$defs/ScenarioRef"
+    },
+    "config": {
+      "$ref": "#/$defs/CassetteConfig"
+    },
+    "inputs": {
+      "$ref": "#/$defs/CassetteInputs"
+    },
+    "steps": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "final": "#/$defs/FinalStep",
+            "model": "#/$defs/ModelStep",
+            "proposal": "#/$defs/ProposalStep",
+            "tool": "#/$defs/ToolStep"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/ModelStep"
+          },
+          {
+            "$ref": "#/$defs/ProposalStep"
+          },
+          {
+            "$ref": "#/$defs/ToolStep"
+          },
+          {
+            "$ref": "#/$defs/FinalStep"
+          }
+        ]
+      },
+      "maxItems": 40,
+      "minItems": 1,
+      "title": "Steps",
+      "type": "array"
+    },
+    "final": {
+      "$ref": "#/$defs/CassetteFinal"
+    }
+  },
+  "required": [
+    "schema_version",
+    "cassette_id",
+    "cassette_version",
+    "dataset_version",
+    "recorded_at",
+    "recorded_from",
+    "scenario",
+    "config",
+    "inputs",
+    "steps",
+    "final"
+  ],
+  "title": "P38 cassette v1",
+  "type": "object",
+  "$id": "https://p38.local/schema/cassette.v1.json"
+}
