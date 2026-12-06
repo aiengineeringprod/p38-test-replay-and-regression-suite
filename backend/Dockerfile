@@ -1,11 +1,11 @@
 # Build context is the project root so the checked-in fixtures (scenarios and cassettes) ship with the image.
 FROM python:3.11-slim AS base
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 P38_FIXTURES_DIR=/app/fixtures
-WORKDIR /app
+WORKDIR /app/backend
 COPY backend/pyproject.toml ./pyproject.toml
 COPY backend/app ./app
-COPY fixtures ./fixtures
-COPY eval ./eval
+COPY fixtures /app/fixtures
+COPY eval /app/eval
 RUN pip install --no-cache-dir .
 
 FROM base AS test

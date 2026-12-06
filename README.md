@@ -21,8 +21,12 @@ http://127.0.0.1:16638. The `.env` file is local only and is never committed.
 Run the test profile with `docker compose --profile test run --rm tests` (backend) and
 `docker compose --profile test run --rm ui-tests` (frontend unit tests).
 
-> Verification status: Docker was unresponsive in the build workspace, so `docker compose` was **not**
-> run for this release. Every command here was run natively instead. See `docs/verification.md`.
+The image preserves the project layout: backend code and tests live in
+`/app/backend`, while cassettes, scenarios and their schema live in `/app/fixtures`.
+This keeps repository-relative fixture paths identical in runtime and test images.
+
+> **Verification status:** current fixture container evidence and its limits are in
+> [docs/verification.md](docs/verification.md). The earlier native run remains historical evidence.
 
 ## Screenshots
 
@@ -152,12 +156,12 @@ The [Compose CI workflow](.github/workflows/compose-ci.yml) runs on pull request
 pushes to `main`/`master`, and manual dispatch. It builds images, executes backend
 and frontend tests, starts a fresh fixture stack, and checks readiness, OpenAPI
 and Swagger through the UI proxy.
-Browser scenarios are not part of this project's baseline CI gate.
+This project also runs Playwright scenarios; install frontend dependencies and Chromium before running locally.
 
 Run the same checks from this project directory:
 
 ```bash
-python3 .github/scripts/compose_ci.py --project-id p38
+python3 .github/scripts/compose_ci.py --project-id p38 --browser
 ```
 
 CI generates temporary credentials from `.env.example`; it does not read or

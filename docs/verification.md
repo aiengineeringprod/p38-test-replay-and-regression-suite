@@ -1,5 +1,32 @@
 # Verification: P38 test replay and regression suite
 
+## Current fixture container release (2026-12-06)
+
+The isolated Compose runner passed configuration, image builds, service readiness,
+HTTP/OpenAPI/Swagger smoke checks, **86 backend, 18 frontend and 4 browser tests**,
+with no skips and successful owned-stack cleanup. Nine working README-linked
+captures were refreshed. Browser scenarios check a passing deterministic replay,
+candidate divergence, live source/API content and grading of at least seven
+questions. Screenshot capture is part of the browser gate, not an optional skip.
+
+The image now preserves `/app/backend` beside `/app/fixtures` and `/app/eval`.
+Repository-relative cassette/scenario/schema paths therefore work in both test and
+runtime images. The initial failed tests and redacted logs remain recorded.
+
+Evidence: [`results.json`](../../../quality/ci-checks/p38-browser-release/results.json).
+Repeat from the project root:
+
+```bash
+python3 .github/scripts/compose_ci.py --project-id p38 --browser
+```
+
+This is source-fingerprinted fixture worktree evidence using temporary credentials
+and databases. Clean-checkout reproduction, hosted Actions, live Azure, external
+recording integrations and independent acceptance remain unverified. Existing
+databases were preserved.
+
+## Historical native verification
+
 This file records what was run, what passed, and what was not run. Every acceptance criterion from
 PRD section 12 is mapped to the tests that cover it.
 

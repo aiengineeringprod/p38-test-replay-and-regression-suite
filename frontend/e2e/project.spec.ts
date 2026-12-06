@@ -1,8 +1,10 @@
 import { expect, test } from "@playwright/test";
 
-// Needs a running stack (UI + API) and a local engineer key. Set P38_API_KEY from the local .env.
+// Needs a running stack and an engineer process credential.
 const apiKey = process.env.P38_API_KEY || "";
-test.skip(!apiKey, "P38_API_KEY is not set; end-to-end checks were not run");
+test.beforeAll(() => {
+  if (!apiKey) throw new Error("P38_API_KEY is required for engineer browser scenarios");
+});
 
 async function connect(page: import("@playwright/test").Page, key: string) {
   await page.goto("/");
@@ -27,7 +29,7 @@ test("a deterministic replay passes and the animated replay reaches the end", as
   await connect(page, apiKey);
   await page.getByLabel("Cassette").selectOption("order-lookup-happy");
   await page.getByRole("button", { name: "Replay deterministically" }).click();
-  await expect(page.getByRole("status").filter({ hasText: /^Pass$|^Fail$/ }).first()).toBeVisible({ timeout: 20000 });
+  await expect(page.getByRole("status").filter({ hasText: /^Pass$/ }).first()).toBeVisible({ timeout: 20000 });
   await expect(page.getByLabel("Animated replay")).toBeVisible();
   await expect(page.getByLabel("Replay progress")).toHaveAttribute("aria-valuenow", /[1-9]/, { timeout: 20000 });
   await expect(page.getByLabel("Determinism check")).toContainText("matches");
